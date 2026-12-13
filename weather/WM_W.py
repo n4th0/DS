@@ -38,7 +38,7 @@ from wm_common.util import env, say, truthy               # noqa: E402
 
 RAIN_GROUPS = {"Rain", "Drizzle", "Thunderstorm", "Snow"}   # condiciones adversas (agua/nieve)
 HELP = ("Comandos:  list | set <WS> <ciudad[,PAÍS]> | unset <WS> | temp <WS> <ºC>|off | "
-        "help | quit        (la ciudad también se puede cambiar editando el fichero JSON)")
+    "help | quit        (la ciudad también se puede cambiar editando el fichero JSON)")
 
 
 class WeatherOffice:
@@ -66,7 +66,7 @@ class WeatherOffice:
     def say(self, msg):
         say("WM_W", msg)
 
-    # ciudades (menú / fichero)
+    # ------------------------------------------------------------------ ciudades (menú / fichero)
     def _load_cities(self, force=False):
         try:
             mtime = os.path.getmtime(self.cities_file)
@@ -109,7 +109,7 @@ class WeatherOffice:
         with self.lock:
             return self.cities.get(ws_id) or self.stations.get(ws_id) or ""
 
-    # OpenWeather
+    # ------------------------------------------------------------------ OpenWeather
     def fetch(self, city):
         """-> {"city","temp_c","condition","rain","error"?}. Respeta el límite del plan gratuito (60 llamadas/min)."""
         now = time.time()
@@ -138,7 +138,7 @@ class WeatherOffice:
             self.cache[city] = (now, reading)
         return reading
 
-    # API_Central
+    # ------------------------------------------------------------------ API_Central
     def api(self, method, path, **kw):
         return self.http.request(method, self.api_url + path, timeout=6, verify=self.verify, **kw)
 
@@ -205,7 +205,7 @@ class WeatherOffice:
                 self.say(f"Error inesperado: {type(e).__name__}: {e}")
             time.sleep(max(0.2, self.poll - (time.time() - t0)))
 
-    # menu
+    # ------------------------------------------------------------------ menú
     def console(self):
         print(HELP, flush=True)
         while self.running:
