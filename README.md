@@ -51,3 +51,61 @@ python tests/test_release2.py               # integración Release 2: TLS, cifra
 
 n4th0 -> nrm69@alu.ua.es
 mcp173 -> mcp173@alu.ua.es
+
+# Copiar certs/server.crt de la máquina de Central a ./certs/
+
+docker network create wm-lab
+
+docker build -t wm-monitor -f ws/Dockerfile.monitor .
+docker build -t wm-engine -f ws/Dockerfile.engine .
+docker network create wm-lab
+
+# 1
+
+docker run -dit \
+--name wm-monitor-1 \
+--network wm-lab \
+--restart unless-stopped \
+-e WM_CENTRAL=${CENTRAL_HOST}:9000 \
+  -e WM_REGISTRY_URL=https://${CENTRAL_HOST}:8444 \
+-e WM_CA_CERT=/certs/server.crt \
+-e WM_ENROLL_TOKEN=${REGISTRY_ENROLL_TOKEN} \
+  -e WM_AUTO_REGISTER=${WM_AUTO_REGISTER:-true} \
+-e WM_WS_ID=WS-01 \
+-e WM_WS_LOCATION="Alicante,ES" \
+-v "$(pwd)/certs:/certs:ro" \
+-v monitor1-data:/data \
+wm-monitor
+
+docker run -dit \
+--name wm-engine-1 \
+--network wm-lab \
+--restart unless-stopped \
+-e KAFKA_BROKER=${KAFKA_HOST}:${KAFKA_PORT} \
+-e WM_MONITOR=wm-monitor-1:7001 \
+wm-engine
+
+# 2
+
+docker run -dit \
+--name wm-monitor-2 \
+--network wm-lab \
+--restart unless-stopped \
+-e WM_CENTRAL=${CENTRAL_HOST}:9000 \
+  -e WM_REGISTRY_URL=https://${CENTRAL_HOST}:8444 \
+-e WM_CA_CERT=/certs/server.crt \
+-e WM_ENROLL_TOKEN=${REGISTRY_ENROLL_TOKEN} \
+  -e WM_AUTO_REGISTER=${WM_AUTO_REGISTER:-true} \
+-e WM_WS_ID=WS-02 \
+-e WM_WS_LOCATION="Valencia,ES" \
+-v "$(pwd)/certs:/certs:ro" \
+-v monitor2-data:/data \
+wm-monitor
+
+docker run -dit \
+--name wm-engine-2 \
+--network wm-lab \
+--restart unless-stopped \
+-e KAFKA_BROKER=${KAFKA_HOST}:${KAFKA_PORT} \
+-e WM_MONITOR=wm-monitor-2:7001 \
+wm-engine
