@@ -16,4 +16,4 @@ services:
       WM_POLL_SECONDS: "4"
     volumes:
       - ./certs:/certs:ro
-      - ./weather/cities.json:/app/cities.json      # editable en caliente desde el host
+      - ./weather/cities.json:/app/cities.json # editable en caliente desde el host

@@ -14,21 +14,35 @@ services:
   kafka:
     build: { context: ., dockerfile: kafka/Dockerfile }
     container_name: wm-kafka
-    environment: { KAFKA_INTERNAL_HOST: kafka, KAFKA_EXTERNAL_HOST: localhost, KAFKA_EXTERNAL_PORT: "9094" }
+    environment:
+      {
+        KAFKA_INTERNAL_HOST: kafka,
+        KAFKA_EXTERNAL_HOST: localhost,
+        KAFKA_EXTERNAL_PORT: "9094",
+      }
     ports: ["9094:9094"]
 
   central:
     build: { context: ., dockerfile: central/Dockerfile }
     container_name: wm-central
     depends_on: [kafka]
-    environment: { <<: *keys, KAFKA_BROKER: "kafka:9092", WM_OPERATORS: "FO-01,FO-02,FO-03,FO-04" }
+    environment:
+      {
+        <<: *keys,
+        KAFKA_BROKER: "kafka:9092",
+        WM_OPERATORS: "FO-01,FO-02,FO-03,FO-04",
+      }
     ports: ["8443:8443", "9000:9000"]
     volumes: ["db:/data", "./certs:/certs:ro"]
 
   registry:
     build: { context: ., dockerfile: registry/Dockerfile }
     container_name: wm-registry
-    environment: { REGISTRY_ENROLL_TOKEN: local-enroll, REGISTRY_ADMIN_TOKEN: local-registry-admin }
+    environment:
+      {
+        REGISTRY_ENROLL_TOKEN: local-enroll,
+        REGISTRY_ADMIN_TOKEN: local-registry-admin,
+      }
     ports: ["8444:8444"]
     volumes: ["db:/data", "./certs:/certs:ro"]
 
@@ -36,7 +50,12 @@ services:
     build: { context: ./front }
     container_name: wm-front
     depends_on: [central]
-    environment: { API_CENTRAL_URL: "https://central:8443", API_READ_KEY: local-read, WM_CA_CERT: /certs/server.crt }
+    environment:
+      {
+        API_CENTRAL_URL: "https://central:8443",
+        API_READ_KEY: local-read,
+        WM_CA_CERT: /certs/server.crt,
+      }
     ports: ["8080:3000"]
     volumes: ["./certs:/certs:ro"]
 
